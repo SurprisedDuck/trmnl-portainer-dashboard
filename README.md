@@ -205,3 +205,7 @@ to that JSON shape (it's the Docker API container list — very close to `inspec
 - [TRMNL — Webhooks API](https://docs.trmnl.com/go/private-plugins/webhooks)
 - [TRMNL — Screen Templating / framework](https://docs.trmnl.com/go/private-plugins/templates)
 - [Portainer API](https://docs.portainer.io/api/access) · [Docker `inspect` format](https://docs.docker.com/reference/cli/docker/inspect/)
+
+## License
+
+[MIT](LICENSE) © Jannik Theiss
