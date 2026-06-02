@@ -1,0 +1,75 @@
+<!--
+  TRMNL private plugin - "Half Horizontal" view for the Portainer dashboard.
+  Paste into the plugin's MARKUP > "Half Horizontal" field. Same merge_variables.
+  Scales: pips hide past 20 containers; list shows 10 (problems first) + "N more".
+-->
+
+<style>
+  .trmnl .screen, .trmnl .view {
+    --font-base-font-family: "Inter Variable", Inter, sans-serif;
+    --font-small-font-family: "Inter Variable", Inter, sans-serif;
+    --font-large-font-family: "Inter Variable", Inter, sans-serif;
+    --font-xlarge-font-family: "Inter Variable", Inter, sans-serif;
+    --font-xxlarge-font-family: "Inter Variable", Inter, sans-serif;
+    --value-font-family: "Inter Variable", Inter, sans-serif;
+    --label-font-family: "Inter Variable", Inter, sans-serif;
+    --label-small-font-family: "Inter Variable", Inter, sans-serif;
+    --label-large-font-family: "Inter Variable", Inter, sans-serif;
+    --title-font-family: "Inter Variable", Inter, sans-serif;
+    --title-small-font-family: "Inter Variable", Inter, sans-serif;
+    --title-large-font-family: "Inter Variable", Inter, sans-serif;
+  }
+  .trmnl .title_bar .title,
+  .trmnl .title_bar .instance { font-family: "Inter Variable", Inter, sans-serif; }
+</style>
+
+<div class="layout">
+  <div class="flex flex--row" style="gap:20px; height:100%; align-items:stretch">
+
+    <!-- LEFT: count + status -->
+    <div class="flex flex--col" style="flex:0 0 156px; align-items:stretch; gap:3px">
+      <span class="label label--gray-out">Portainer</span>
+      <span class="value value--large value--tnums" style="line-height:1">{{ running }}<span style="font-size:0.5em; font-weight:400">/{{ total }}</span></span>
+      <span class="label label--gray-out" style="margin-top:-2px">running</span>
+      {% if total <= 20 %}
+      <div class="flex" style="flex-wrap:wrap; gap:4px; margin-top:4px">
+        {% for i in (1..total) %}<span style="width:11px; height:11px; border:1.5px solid #000; border-radius:2px; background:{% if i <= running %}#000{% else %}#fff{% endif %}"></span>{% endfor %}
+      </div>
+      {% endif %}
+      <div style="flex:1"></div>
+      {% if status == "Healthy" %}
+        <span style="display:block; text-align:center; background:#000; color:#fff; padding:4px 0; border-radius:9px; font-weight:700; font-size:12px; letter-spacing:0.5px">ALL HEALTHY</span>
+      {% else %}
+        <span class="label label--inverted" style="display:block; text-align:center; padding:4px 0">{{ stopped | plus: unhealthy }} NEED ATTENTION</span>
+      {% endif %}
+    </div>
+
+    <div class="divider divider--v"></div>
+
+    <!-- RIGHT: compact container grid (problems sort first) -->
+    <div style="flex:1; min-width:0; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); column-gap:22px; align-content:start">
+      {% for c in containers limit: 10 %}
+      <div class="flex flex--between flex--center-y" style="padding:4px 0; border-bottom:1.5px solid #000; min-width:0">
+        <span class="title title--small" style="flex:1; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis">{{ c.name }}</span>
+        <span class="flex flex--center-y" style="flex:none; padding-left:6px; white-space:nowrap">
+        {% if c.state == "running" %}
+          {% if c.health == "unhealthy" %}<span class="label label--inverted">UNHEALTHY</span>{% else %}<span class="label label--gray-out value--tnums">{{ c.uptime }}</span>{% endif %}
+        {% else %}
+          <span class="label label--inverted">{{ c.state | upcase }}</span>
+        {% endif %}
+        </span>
+      </div>
+      {% endfor %}
+      {% if containers.size > 10 %}
+      <div style="padding:4px 0; break-inside:avoid"><span class="label label--gray-out">+{{ containers.size | minus: 10 }} more</span></div>
+      {% endif %}
+    </div>
+
+  </div>
+</div>
+
+<div class="title_bar">
+  <img class="image" src="https://usetrmnl.com/images/plugins/trmnl--render.svg" />
+  <span class="title">Portainer &middot; {{ host }}</span>
+  <span class="instance">{{ updated }}</span>
+</div>

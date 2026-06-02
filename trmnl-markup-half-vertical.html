@@ -1,0 +1,76 @@
+<!--
+  TRMNL private plugin - "Half Vertical" view for the Portainer dashboard.
+  Paste into the plugin's MARKUP > "Half Vertical" field. Same merge_variables.
+  Scales: pips hide past 20 containers; list shows 9 (problems first) + "N more".
+-->
+
+<style>
+  .trmnl .screen, .trmnl .view {
+    --font-base-font-family: "Inter Variable", Inter, sans-serif;
+    --font-small-font-family: "Inter Variable", Inter, sans-serif;
+    --font-large-font-family: "Inter Variable", Inter, sans-serif;
+    --font-xlarge-font-family: "Inter Variable", Inter, sans-serif;
+    --font-xxlarge-font-family: "Inter Variable", Inter, sans-serif;
+    --value-font-family: "Inter Variable", Inter, sans-serif;
+    --label-font-family: "Inter Variable", Inter, sans-serif;
+    --label-small-font-family: "Inter Variable", Inter, sans-serif;
+    --label-large-font-family: "Inter Variable", Inter, sans-serif;
+    --title-font-family: "Inter Variable", Inter, sans-serif;
+    --title-small-font-family: "Inter Variable", Inter, sans-serif;
+    --title-large-font-family: "Inter Variable", Inter, sans-serif;
+  }
+  .trmnl .title_bar .title,
+  .trmnl .title_bar .instance { font-family: "Inter Variable", Inter, sans-serif; }
+</style>
+
+<div class="layout">
+  <div class="flex flex--col" style="gap:8px; height:100%; align-items:stretch">
+
+    <div class="flex flex--between flex--center-y">
+      <span class="label label--gray-out">Portainer</span>
+      {% if status == "Healthy" %}
+        <span class="label label--outline">ALL OK</span>
+      {% else %}
+        <span class="label label--inverted">{{ stopped | plus: unhealthy }} DOWN</span>
+      {% endif %}
+    </div>
+
+    <div class="flex flex--center-y" style="gap:8px">
+      <span class="value value--large value--tnums" style="line-height:1">{{ running }}<span style="font-size:0.5em; font-weight:400">/{{ total }}</span></span>
+      <span class="label label--gray-out">running</span>
+    </div>
+
+    {% if total <= 20 %}
+    <div class="flex" style="flex-wrap:wrap; gap:4px">
+      {% for i in (1..total) %}<span style="width:12px; height:12px; border:1.5px solid #000; border-radius:2px; background:{% if i <= running %}#000{% else %}#fff{% endif %}"></span>{% endfor %}
+    </div>
+    {% endif %}
+
+    <div class="divider divider--h"></div>
+
+    <div class="flex flex--col" style="align-items:stretch">
+      {% for c in containers limit: 9 %}
+      <div class="flex flex--between flex--center-y" style="padding:5px 0; border-bottom:1.5px solid #000; min-width:0">
+        <span class="title title--small" style="flex:1; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis">{{ c.name }}</span>
+        <span class="flex flex--center-y" style="flex:none; padding-left:8px; white-space:nowrap">
+        {% if c.state == "running" %}
+          {% if c.health == "unhealthy" %}<span class="label label--inverted">UNHEALTHY</span>{% else %}<span class="label label--gray-out value--tnums">{{ c.uptime }}</span>{% endif %}
+        {% else %}
+          <span class="label label--inverted">{{ c.state | upcase }}</span>
+        {% endif %}
+        </span>
+      </div>
+      {% endfor %}
+      {% if containers.size > 9 %}
+      <div style="padding-top:4px"><span class="label label--gray-out">+{{ containers.size | minus: 9 }} more</span></div>
+      {% endif %}
+    </div>
+
+  </div>
+</div>
+
+<div class="title_bar">
+  <img class="image" src="https://usetrmnl.com/images/plugins/trmnl--render.svg" />
+  <span class="title">Portainer</span>
+  <span class="instance">{{ updated }}</span>
+</div>

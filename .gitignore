@@ -1,0 +1,8 @@
+.DS_Store
+*.bak
+*.bak-*
+preview/plugins.css
+preview/out*.png
+preview/rendered*
+preview/fonts/
+preview/*.html

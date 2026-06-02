@@ -1,0 +1,21 @@
+{
+  "merge_variables": {
+    "host": "rpdocker",
+    "status": "Attention",
+    "updated": "21:47",
+    "running": 5,
+    "total": 7,
+    "stopped": 1,
+    "unhealthy": 1,
+    "stacks": 6,
+    "containers": [
+      { "name": "pihole",        "state": "running", "health": "unhealthy", "uptime": "9d",  "since": "",      "stack": "pihole" },
+      { "name": "calibre-web",   "state": "exited",  "health": "none",      "uptime": "",    "since": "2h",    "stack": "calibre" },
+      { "name": "homeassistant", "state": "running", "health": "none",      "uptime": "32h", "since": "",      "stack": "homeassistant" },
+      { "name": "homebridge",    "state": "running", "health": "none",      "uptime": "9d",  "since": "",      "stack": "homebridge" },
+      { "name": "portainer",     "state": "running", "health": "none",      "uptime": "9d",  "since": "",      "stack": "portainer" },
+      { "name": "unbound",       "state": "running", "health": "healthy",   "uptime": "9d",  "since": "",      "stack": "pihole" },
+      { "name": "watchtower",    "state": "running", "health": "healthy",   "uptime": "9d",  "since": "",      "stack": "watchtower" }
+    ]
+  }
+}

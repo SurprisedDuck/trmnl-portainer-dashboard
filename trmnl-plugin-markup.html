@@ -1,0 +1,123 @@
+<!--
+  TRMNL private plugin - "Full" view markup for the Portainer / Docker dashboard.
+  Paste into the plugin's MARKUP > "Full" field. Data = webhook merge_variables.
+  Pure-ASCII (HTML entities) so the e-ink renderer can't mojibake middot/degree.
+
+  Health rules: health=="healthy" -> OK, "unhealthy" -> inverted UNHEALTHY,
+  "" / "none" (no healthcheck) -> UP. Any non-running state -> inverted state badge.
+  Scales to many containers: list flows into 2 columns past 11, caps at 22 + "+N more".
+-->
+
+<style>
+  /* Modern sans (Inter) across the whole plugin. Inter is bundled by TRMNL, so it
+     renders on-device, not just in the browser preview. Numbers keep tabular-nums. */
+  .trmnl .screen, .trmnl .view {
+    --font-base-font-family: "Inter Variable", Inter, sans-serif;
+    --font-small-font-family: "Inter Variable", Inter, sans-serif;
+    --font-large-font-family: "Inter Variable", Inter, sans-serif;
+    --font-xlarge-font-family: "Inter Variable", Inter, sans-serif;
+    --font-xxlarge-font-family: "Inter Variable", Inter, sans-serif;
+    --value-font-family: "Inter Variable", Inter, sans-serif;
+    --label-font-family: "Inter Variable", Inter, sans-serif;
+    --label-small-font-family: "Inter Variable", Inter, sans-serif;
+    --label-large-font-family: "Inter Variable", Inter, sans-serif;
+    --title-font-family: "Inter Variable", Inter, sans-serif;
+    --title-small-font-family: "Inter Variable", Inter, sans-serif;
+    --title-large-font-family: "Inter Variable", Inter, sans-serif;
+  }
+  .trmnl .title_bar .title,
+  .trmnl .title_bar .instance { font-family: "Inter Variable", Inter, sans-serif; }
+</style>
+
+<div class="layout">
+  <div class="flex flex--row" style="gap:24px; height:100%; align-items:stretch">
+
+    <!-- LEFT: summary -->
+    <div class="flex flex--col" style="flex:1 1 0; gap:10px; align-items:stretch; max-width:232px">
+      <span class="label label--gray-out">Portainer</span>
+
+      <div style="margin-top:-2px">
+        <span class="value value--xxlarge value--tnums" style="line-height:1">{{ running }}<span style="font-size:0.45em; font-weight:400">/{{ total }}</span></span>
+      </div>
+      <span class="label label--gray-out" style="margin-top:-8px">containers running</span>
+
+      <!-- status strip: one pip per container, filled = running, hollow = down.
+           Hidden past 24 containers so it can't crowd the summary column. -->
+      {% if total <= 24 %}
+      <div class="flex" style="flex-wrap:wrap; gap:5px; margin-top:5px">
+        {% for i in (1..total) %}
+        <span style="width:15px; height:15px; border:1.5px solid #000; border-radius:3px; background:{% if i <= running %}#000{% else %}#fff{% endif %}"></span>
+        {% endfor %}
+      </div>
+      {% endif %}
+
+      <div class="divider divider--h" style="margin-top:6px"></div>
+
+      <div class="flex flex--between flex--center-y">
+        <span class="label label--gray-out">Stopped</span>
+        <span class="value value--small value--tnums">{{ stopped }}</span>
+      </div>
+      <div class="flex flex--between flex--center-y">
+        <span class="label label--gray-out">Unhealthy</span>
+        <span class="value value--small value--tnums">{{ unhealthy }}</span>
+      </div>
+      <div class="flex flex--between flex--center-y">
+        <span class="label label--gray-out">Stacks</span>
+        <span class="value value--small value--tnums">{{ stacks }}</span>
+      </div>
+
+      <div style="flex:1"></div>
+
+      {% if status == "Healthy" %}
+        <span style="display:block; text-align:center; background:#000; color:#fff; padding:6px 0; border-radius:11px; font-weight:700; font-size:13px; letter-spacing:0.5px">ALL HEALTHY</span>
+      {% else %}
+        <span class="label label--inverted" style="display:block; text-align:center; padding:6px 0; font-size:13px; letter-spacing:0.5px">ATTENTION</span>
+      {% endif %}
+    </div>
+
+    <div class="divider divider--v"></div>
+
+    <!-- RIGHT: container list. Flows into 2 columns past 11 containers and caps at
+         22 (+ "N more"); problems sort first so they're always the ones shown. -->
+    <div class="flex flex--col" style="flex:1.7 1 0; align-items:stretch; min-width:0">
+      <div class="flex flex--between flex--center-y" style="margin-bottom:2px">
+        <span class="label label--gray-out">Containers</span>
+        <span class="label label--gray-out">{{ stacks }} stacks</span>
+      </div>
+
+      {% assign cap = 22 %}
+      {% if containers.size > cap %}{% assign shown = containers | slice: 0, cap %}{% else %}{% assign shown = containers %}{% endif %}
+
+      <div style="display:grid; column-gap:24px; min-width:0; grid-template-columns:{% if containers.size > 11 %}minmax(0,1fr) minmax(0,1fr){% else %}minmax(0,1fr){% endif %}">
+        {% for c in shown %}
+        <div class="flex flex--between flex--center-y" style="padding:6px 0; border-bottom:1.5px solid #000; min-width:0">
+          <span style="display:block; flex:1; min-width:0; line-height:1.05; overflow:hidden; text-align:left">
+            <span class="title title--small" style="display:block; text-align:left; white-space:nowrap; overflow:hidden; text-overflow:ellipsis">{{ c.name }}</span>
+            {% if containers.size <= 11 and c.stack != "" and c.stack != c.name %}<span class="label label--gray-out" style="display:block; text-align:left; font-size:11px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis">{{ c.stack }}</span>{% endif %}
+          </span>
+          <span class="flex flex--center-y" style="gap:8px; flex:none; padding-left:8px; white-space:nowrap">
+            {% if c.state == "running" %}
+              {% if c.uptime != "" %}<span class="value value--small value--tnums">{{ c.uptime }}</span>{% endif %}
+              {% if c.health == "unhealthy" %}<span class="label label--inverted">UNHEALTHY</span>{% elsif c.health == "healthy" %}<span class="label label--outline">OK</span>{% else %}<span class="label label--outline">UP</span>{% endif %}
+            {% else %}
+              {% if c.since != "" %}<span class="label label--gray-out">{{ c.since }}</span>{% endif %}
+              <span class="label label--inverted">{{ c.state | upcase }}</span>
+            {% endif %}
+          </span>
+        </div>
+        {% endfor %}
+      </div>
+
+      {% if containers.size > cap %}
+      <div style="padding-top:6px"><span class="label label--gray-out">+{{ containers.size | minus: cap }} more &middot; problems shown first</span></div>
+      {% endif %}
+    </div>
+
+  </div>
+</div>
+
+<div class="title_bar">
+  <img class="image" src="https://usetrmnl.com/images/plugins/trmnl--render.svg" />
+  <span class="title">Portainer &middot; {{ host }}</span>
+  <span class="instance">Updated {{ updated }}</span>
+</div>

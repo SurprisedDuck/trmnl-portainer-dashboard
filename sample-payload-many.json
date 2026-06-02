@@ -1,0 +1,32 @@
+{
+  "merge_variables": {
+    "host": "rpdocker",
+    "status": "Attention",
+    "updated": "21:47",
+    "running": 16,
+    "total": 18,
+    "stopped": 1,
+    "unhealthy": 1,
+    "stacks": 11,
+    "containers": [
+      { "name": "jellyfin-media-server", "state": "exited",  "health": "none",      "uptime": "",   "since": "3h", "stack": "media" },
+      { "name": "prometheus",            "state": "running", "health": "unhealthy", "uptime": "4d", "since": "", "stack": "monitoring" },
+      { "name": "adguardhome",           "state": "running", "health": "healthy",   "uptime": "9d", "since": "", "stack": "adguard" },
+      { "name": "calibre-web",           "state": "running", "health": "none",      "uptime": "8d", "since": "", "stack": "calibre" },
+      { "name": "gitea",                 "state": "running", "health": "healthy",   "uptime": "9d", "since": "", "stack": "gitea" },
+      { "name": "grafana",               "state": "running", "health": "none",      "uptime": "4d", "since": "", "stack": "monitoring" },
+      { "name": "homeassistant",         "state": "running", "health": "none",      "uptime": "32h","since": "", "stack": "homeassistant" },
+      { "name": "homebridge",            "state": "running", "health": "none",      "uptime": "9d", "since": "", "stack": "homebridge" },
+      { "name": "nextcloud",             "state": "running", "health": "healthy",   "uptime": "6d", "since": "", "stack": "nextcloud" },
+      { "name": "nodered",               "state": "running", "health": "none",      "uptime": "9d", "since": "", "stack": "homeassistant" },
+      { "name": "pihole",                "state": "running", "health": "healthy",   "uptime": "9d", "since": "", "stack": "pihole" },
+      { "name": "portainer",             "state": "running", "health": "none",      "uptime": "9d", "since": "", "stack": "portainer" },
+      { "name": "postgres",              "state": "running", "health": "healthy",   "uptime": "6d", "since": "", "stack": "nextcloud" },
+      { "name": "redis",                 "state": "running", "health": "healthy",   "uptime": "6d", "since": "", "stack": "nextcloud" },
+      { "name": "traefik",               "state": "running", "health": "none",      "uptime": "9d", "since": "", "stack": "traefik" },
+      { "name": "unbound",               "state": "running", "health": "healthy",   "uptime": "9d", "since": "", "stack": "pihole" },
+      { "name": "vaultwarden",           "state": "running", "health": "healthy",   "uptime": "7d", "since": "", "stack": "vaultwarden" },
+      { "name": "watchtower",            "state": "running", "health": "healthy",   "uptime": "9d", "since": "", "stack": "watchtower" }
+    ]
+  }
+}
