@@ -105,6 +105,14 @@ def host_stats():
         out["host_disk_total"] = human_bytes(du.total)
     except Exception:
         pass
+    # Uptime — seconds since boot, formatted like "11d 4h" / "4h 20m"
+    try:
+        with open("/proc/uptime") as f:
+            up = float(f.read().split()[0])
+        d, h, m = int(up // 86400), int((up % 86400) // 3600), int((up % 3600) // 60)
+        out["host_uptime"] = f"{d}d {h}h" if d >= 1 else f"{h}h {m}m"
+    except Exception:
+        pass
     return out
 
 
