@@ -9,7 +9,7 @@ Usage:  docker inspect $(docker ps -aq) --format '{{json .}}' \
 Emits a single line of JSON: {"merge_variables": {...}} on stdout.
 No third-party deps - stdlib only (works on a stock Raspberry Pi OS python3).
 """
-import sys, json, re
+import sys, json, re, os, time, shutil
 from datetime import datetime, timezone
 
 host = sys.argv[1] if len(sys.argv) > 1 else "docker"
@@ -51,6 +51,61 @@ def humanize(seconds):
     if s >= 3600: return f"{d * 24 + h}h"
     if s >= 60:   return f"{m}m"
     return f"{s}s"
+
+
+def human_bytes(n):
+    t = n / (1024 ** 4)
+    if t >= 1:
+        return f"{t:.1f} TB"
+    g = n / (1024 ** 3)
+    return f"{g:.0f} GB" if g >= 10 else f"{g:.1f} GB"
+
+
+def host_stats():
+    """Best-effort host CPU%/mem%/temp/disk for the Docker host. stdlib only."""
+    out = {}
+    # CPU% — sample /proc/stat twice
+    try:
+        def snap():
+            with open("/proc/stat") as f:
+                v = list(map(int, f.readline().split()[1:]))
+            idle = v[3] + (v[4] if len(v) > 4 else 0)
+            return sum(v), idle
+        t1, i1 = snap(); time.sleep(0.3); t2, i2 = snap()
+        dt, di = t2 - t1, i2 - i1
+        if dt > 0:
+            out["host_cpu"] = max(0, min(100, round((1 - di / dt) * 100)))
+    except Exception:
+        pass
+    # Mem%
+    try:
+        mem = {}
+        with open("/proc/meminfo") as f:
+            for line in f:
+                p = line.split(":")
+                if len(p) == 2:
+                    mem[p[0]] = int(p[1].split()[0])
+        total = mem.get("MemTotal", 0)
+        avail = mem.get("MemAvailable", mem.get("MemFree", 0))
+        if total:
+            out["host_mem"] = round((1 - avail / total) * 100)
+    except Exception:
+        pass
+    # Temp (CPU thermal zone, millidegrees)
+    try:
+        with open("/sys/class/thermal/thermal_zone0/temp") as f:
+            out["host_temp"] = round(int(f.read().strip()) / 1000)
+    except Exception:
+        pass
+    # Disk — host root filesystem (holds /var/lib/docker)
+    try:
+        du = shutil.disk_usage("/")
+        out["host_disk"] = round(du.used / du.total * 100)
+        out["host_disk_used"] = human_bytes(du.used)
+        out["host_disk_total"] = human_bytes(du.total)
+    except Exception:
+        pass
+    return out
 
 
 now = datetime.now(timezone.utc)
@@ -106,7 +161,7 @@ containers.sort(key=rank)                      # problems first, then alphabetic
 total = len(containers)
 status = "Attention" if (stopped or unhealthy) else "Healthy"
 
-print(json.dumps({"merge_variables": {
+payload = {
     "host": host,
     "status": status,
     "updated": now_local().strftime("%H:%M"),
@@ -116,4 +171,7 @@ print(json.dumps({"merge_variables": {
     "unhealthy": unhealthy,
     "stacks": len(stacks),
     "containers": containers,
-}}))
+}
+payload.update(host_stats())
+
+print(json.dumps({"merge_variables": payload}))
