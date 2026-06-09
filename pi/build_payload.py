@@ -118,7 +118,7 @@ def host_stats():
 
 now = datetime.now(timezone.utc)
 containers = []
-running = stopped = unhealthy = 0
+running = stopped = unhealthy = done = 0
 stacks = set()
 
 for line in sys.stdin:
@@ -141,7 +141,11 @@ for line in sys.stdin:
     if stack:
         stacks.add(stack)
 
+    exit_code = state_obj.get("ExitCode", 0)
+    restart_pol = ((o.get("HostConfig", {}) or {}).get("RestartPolicy", {}) or {}).get("Name", "")
+
     uptime = since = ""
+    is_done = False
     if state == "running":
         running += 1
         st = parse_ts(state_obj.get("StartedAt", ""))
@@ -149,6 +153,12 @@ for line in sys.stdin:
             uptime = humanize((now - st).total_seconds())
         if health == "unhealthy":
             unhealthy += 1
+    elif exit_code == 0 and restart_pol in ("", "no"):
+        # one-shot / init container that completed cleanly — not a failure
+        is_done = True
+        done += 1
+        fin = parse_ts(state_obj.get("FinishedAt", ""))
+        since = "done " + humanize((now - fin).total_seconds()) if fin else "done"
     else:
         stopped += 1
         fin = parse_ts(state_obj.get("FinishedAt", ""))
@@ -156,11 +166,13 @@ for line in sys.stdin:
             since = "down " + humanize((now - fin).total_seconds())
 
     containers.append({"name": name, "state": state, "health": health,
-                       "uptime": uptime, "since": since, "stack": stack})
+                       "uptime": uptime, "since": since, "stack": stack,
+                       "done": is_done})
 
 
 def rank(c):
-    if c["state"] != "running":      return (0, c["name"])
+    if c.get("done"):                return (3, c["name"])   # completed one-shots last
+    if c["state"] != "running":      return (0, c["name"])   # genuine stops first
     if c["health"] == "unhealthy":   return (1, c["name"])
     return (2, c["name"])
 
@@ -176,6 +188,7 @@ payload = {
     "running": running,
     "total": total,
     "stopped": stopped,
+    "done": done,
     "unhealthy": unhealthy,
     "stacks": len(stacks),
     "containers": containers,
