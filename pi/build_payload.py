@@ -153,8 +153,9 @@ for line in sys.stdin:
             uptime = humanize((now - st).total_seconds())
         if health == "unhealthy":
             unhealthy += 1
-    elif exit_code == 0 and restart_pol in ("", "no"):
-        # one-shot / init container that completed cleanly — not a failure
+    elif state == "exited" and exit_code == 0 and restart_pol in ("", "no", "on-failure"):
+        # one-shot / init container that completed cleanly — not a failure. "on-failure" with
+        # exit 0 is finished too (terminus-init-certificates-1 was shown as "down 93d").
         is_done = True
         done += 1
         fin = parse_ts(state_obj.get("FinishedAt", ""))
